@@ -94,6 +94,11 @@ accounts and connection strings, `OTEL_SERVICE_NAME` and
 `OTEL_EXPORTER_OTLP_ENDPOINT`. Subclass it to add workflow-specific settings or
 to override the service name default.
 
+### `write_result`
+
+`write_result(path, result)` writes the workflow result as JSON, serialising
+pydantic models such as `BlobStorageLocation` by their camelCase aliases.
+
 ### `setup_logger` and `setup_open_telemetry`
 
 `setup_logger()` configures console logging at INFO and the Azure SDK at
