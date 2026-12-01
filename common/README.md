@@ -19,6 +19,36 @@ build needs `git` to install it.
 
 ## Helpers
 
+### `run_workflow`
+
+The entrypoint for a workflow. It parses the SARA arguments with argparse,
+sets up logging and OpenTelemetry, runs the handler inside a `cli.run` span
+and `report_failure`, and writes the mapping the handler returns with
+`write_result` (`--result-output-file`, default `/tmp/result.json`). Install
+the `telemetry` extra.
+
+```python
+from sara_workflows.workflow import WorkflowArguments, run_workflow
+
+
+def handle(arguments: WorkflowArguments[MyExtras]) -> dict[str, object]:
+    ...
+    return {"outputBlobStorageLocation": arguments.output_location}
+
+
+if __name__ == "__main__":
+    run_workflow(
+        handle,
+        description="My analyzer",
+        settings=settings,
+        extras_model=MyExtras,
+        single_image_analyzer="my-analyzer",
+    )
+```
+
+Set workflow-specific span attributes from the handler with
+`trace.get_current_span().set_attributes(...)`.
+
 ### `report_failure`
 
 Wrap a workflow's entrypoint so an escaping exception is written to
